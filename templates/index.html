@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PneumoScan AI — Chest X-Ray Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <div class="particles">
+    <div class="particle" style="left:10%; animation-duration:12s; animation-delay:0s;"></div>
+    <div class="particle" style="left:25%; animation-duration:18s; animation-delay:3s;"></div>
+    <div class="particle" style="left:50%; animation-duration:14s; animation-delay:6s;"></div>
+    <div class="particle" style="left:70%; animation-duration:20s; animation-delay:1s;"></div>
+    <div class="particle" style="left:85%; animation-duration:16s; animation-delay:4s;"></div>
+  </div>
+
+  <!-- Scan Overlay (shown during analysis) -->
+  <div id="scanOverlay" class="scan-overlay hidden">
+    <div class="scan-box">
+      <div class="scan-img-wrapper">
+        <img id="scanPreviewImg" src="" alt="scanning" class="scan-xray" />
+        <div class="scan-line"></div>
+        <div class="scan-corners">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+        </div>
+      </div>
+      <p class="scan-label">🧠 Analysing X-Ray with AI...</p>
+      <div class="scan-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <header class="header">
+      <div class="logo-wrapper">🫁</div>
+      <h1>PneumoScan AI</h1>
+      <p class="subtitle">
+        Upload a chest X-ray and our deep learning model will instantly classify it as
+        <strong style="color:#a5b4fc">Normal</strong> or
+        <strong style="color:#fb7185">Pneumonia</strong>.
+      </p>
+      <div class="badge-row">
+        <span class="badge badge-purple">🧠 CNN + Grad-CAM</span>
+        <span class="badge badge-cyan">⚡ Instant Results</span>
+        <span class="badge badge-green">📄 PDF Report</span>
+        <span class="badge badge-orange">📋 History Tracking</span>
+      </div>
+    </header>
+
+    {% if error %}
+    <div class="alert alert-error"><span>⚠️</span><span>{{ error }}</span></div>
+    {% endif %}
+
+    <div class="card">
+      <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+
+        <!-- Patient Info -->
+        <div class="patient-row">
+          <div class="input-group">
+            <label class="input-label">👤 Patient Name</label>
+            <input type="text" name="patient_name" class="input-field"
+                   placeholder="e.g. John Doe" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">🪪 Patient ID</label>
+            <input type="text" name="patient_id" class="input-field"
+                   placeholder="e.g. PT-00123" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="divider">upload x-ray</div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="drop-icon-wrapper">📂</div>
+          <h3>Drop your X-ray here</h3>
+          <p>or click to browse from your device</p>
+          <div class="hint">📋 PNG, JPG, JPEG &nbsp;·&nbsp; Max 16 MB</div>
+          <input type="file" id="fileInput" name="file"
+                 accept=".png,.jpg,.jpeg" hidden required />
+        </div>
+
+        <!-- Preview -->
+        <div id="previewWrapper" class="preview-wrapper hidden">
+          <img id="previewImg" src="#" alt="X-ray preview" class="preview-img" />
+          <div class="preview-meta">
+            <span>🖼️</span>
+            <span id="previewName"></span>
+            <span id="previewSize" style="color:#475569"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+          <div class="spinner" id="spinner"></div>
+          <span id="btnText">🔍 &nbsp;Analyse X-Ray</span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-icon-wrapper icon-purple">🔥</div>
+        <h3>Grad-CAM Heatmap</h3>
+        <p>Visual explanation showing exactly which region triggered the AI prediction.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon-wrapper icon-cyan">�</div>
+        <h3>PDF Report</h3>
+        <p>Download a professional report with patient info, result, and heatmap.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon-wrapper icon-green">📋</div>
+        <h3>Scan History</h3>
+        <p>All predictions saved automatically. View and track past scans anytime.</p>
+      </div>
+    </div>
+
+    <div style="text-align:center">
+      <a href="/history" class="btn btn-secondary" style="display:inline-flex">
+        📋 &nbsp;View Scan History
+      </a>
+    </div>
+
+    <footer class="footer">
+      <p>PneumoScan AI &nbsp;·&nbsp; Deep Learning Mini-Project &nbsp;·&nbsp; Built with <span>TensorFlow & Flask</span></p>
+    </footer>
+
+  </div>
+
+  <script>
+    const fileInput   = document.getElementById("fileInput");
+    const dropZone    = document.getElementById("dropZone");
+    const previewWrap = document.getElementById("previewWrapper");
+    const previewImg  = document.getElementById("previewImg");
+    const previewName = document.getElementById("previewName");
+    const previewSize = document.getElementById("previewSize");
+    const submitBtn   = document.getElementById("submitBtn");
+    const spinner     = document.getElementById("spinner");
+    const btnText     = document.getElementById("btnText");
+    const scanOverlay = document.getElementById("scanOverlay");
+    const scanPreview = document.getElementById("scanPreviewImg");
+
+    function formatSize(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+      return (b/1048576).toFixed(1) + ' MB';
+    }
+
+    function showPreview(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src  = e.target.result;
+        scanPreview.src = e.target.result;
+        previewName.textContent = file.name;
+        previewSize.textContent = '· ' + formatSize(file.size);
+        previewWrap.classList.remove("hidden");
+        submitBtn.disabled = false;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener("change", () => showPreview(fileInput.files[0]));
+
+    dropZone.addEventListener("dragover",  (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+    dropZone.addEventListener("dragleave", ()  => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer(); dt.items.add(file);
+        fileInput.files = dt.files;
+        showPreview(file);
+      }
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", () => {
+      spinner.style.display = "block";
+      btnText.textContent   = "Analysing…";
+      submitBtn.disabled    = true;
+      scanOverlay.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

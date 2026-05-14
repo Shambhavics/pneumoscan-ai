@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result — PneumoScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <div class="particles">
+    <div class="particle" style="left:10%; animation-duration:12s;"></div>
+    <div class="particle" style="left:30%; animation-duration:18s; animation-delay:2s;"></div>
+    <div class="particle" style="left:60%; animation-duration:14s; animation-delay:5s;"></div>
+    <div class="particle" style="left:80%; animation-duration:20s; animation-delay:1s;"></div>
+    <div class="particle" style="left:90%; animation-duration:16s; animation-delay:4s;"></div>
+  </div>
+
+  <div class="container">
+
+    <header class="header">
+      <div class="logo-wrapper">🫁</div>
+      <h1>PneumoScan AI</h1>
+      <p class="subtitle">Analysis complete — here are your results.</p>
+    </header>
+
+    <!-- Result Card -->
+    <div class="card result-card {{ result_cls }}">
+
+      {% if result_cls == "danger" %}
+        <div class="result-icon-wrapper danger">🔴</div>
+        <h2 class="result-label danger">{{ result }}</h2>
+        <p class="result-desc">
+          The model detected patterns consistent with <strong>pneumonia</strong>.
+          Please consult a qualified medical professional for a proper clinical diagnosis.
+        </p>
+      {% else %}
+        <div class="result-icon-wrapper success">🟢</div>
+        <h2 class="result-label success">{{ result }}</h2>
+        <p class="result-desc">
+          No signs of pneumonia were detected. The X-ray appears <strong>normal</strong>.
+          Always confirm results with a licensed physician.
+        </p>
+      {% endif %}
+
+      <!-- Patient Info Strip -->
+      <div class="patient-strip">
+        <div class="patient-strip-item">
+          <span class="strip-label">👤 Patient</span>
+          <span class="strip-value">{{ patient_name }}</span>
+        </div>
+        <div class="patient-strip-item">
+          <span class="strip-label">🪪 ID</span>
+          <span class="strip-value">{{ patient_id }}</span>
+        </div>
+        <div class="patient-strip-item">
+          <span class="strip-label">🕐 Scanned</span>
+          <span class="strip-value">{{ timestamp }}</span>
+        </div>
+      </div>
+
+      <!-- Confidence Bar -->
+      <div class="confidence-section">
+        <div class="confidence-header">
+          <span class="confidence-title">Pneumonia Probability Score</span>
+          <span class="confidence-value {{ result_cls }}">{{ score }}%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill {{ result_cls }}" style="width: {{ score }}%"></div>
+        </div>
+        <div class="progress-labels">
+          <span>0% — Normal</span>
+          <span class="threshold-label">50% threshold</span>
+          <span>100% — Pneumonia</span>
+        </div>
+      </div>
+
+      <!-- Images: Original + Grad-CAM -->
+      <div class="images-row">
+        <div class="image-panel">
+          <p class="uploaded-label">📷 Original X-Ray</p>
+          <img
+            src="{{ url_for('static', filename=image_path) }}"
+            alt="Original X-ray"
+            class="uploaded-img zoomable"
+            onclick="openZoom(this.src)"
+          />
+          <p class="img-hint">Click to zoom</p>
+        </div>
+        {% if heatmap_path %}
+        <div class="image-panel">
+          <p class="uploaded-label">🔥 Grad-CAM Heatmap</p>
+          <img
+            src="{{ url_for('static', filename=heatmap_path) }}"
+            alt="Grad-CAM heatmap"
+            class="uploaded-img zoomable"
+            onclick="openZoom(this.src)"
+          />
+          <p class="img-hint">Red = high activation</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="alert alert-info">
+      <span>⚕️</span>
+      <span>
+        <strong>Medical Disclaimer:</strong> This tool is for educational purposes only
+        and does not constitute medical advice. Always seek professional medical consultation.
+      </span>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <a href="/download_pdf/{{ record_id }}" class="btn btn-pdf">
+        📄 &nbsp;Download PDF Report
+      </a>
+      <a href="/history" class="btn btn-secondary">
+        📋 &nbsp;View History
+      </a>
+      <a href="/" class="btn btn-primary" style="width:auto; padding:0.8rem 2rem;">
+        🔄 &nbsp;New Scan
+      </a>
+    </div>
+
+    <footer class="footer">
+      <p>PneumoScan AI &nbsp;·&nbsp; Deep Learning Mini-Project &nbsp;·&nbsp; Built with <span>TensorFlow & Flask</span></p>
+    </footer>
+
+  </div>
+
+  <!-- Zoom Modal -->
+  <div id="zoomModal" class="zoom-modal hidden" onclick="closeZoom()">
+    <div class="zoom-modal-inner">
+      <img id="zoomImg" src="" alt="zoomed" />
+      <p class="zoom-hint">Click anywhere to close</p>
+    </div>
+  </div>
+
+  <script>
+    function openZoom(src) {
+      document.getElementById("zoomImg").src = src;
+      document.getElementById("zoomModal").classList.remove("hidden");
+    }
+    function closeZoom() {
+      document.getElementById("zoomModal").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>

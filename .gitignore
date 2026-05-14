@@ -1,0 +1,32 @@
+# Virtual environment
+venv/
+
+# Model file (too large for GitHub)
+model/model.h5
+
+# Dataset (too large for GitHub)
+dataset/
+
+# Uploaded images & heatmaps
+static/uploads/
+static/heatmaps/
+static/training_curves.png
+
+# Database
+database.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+desktop.ini

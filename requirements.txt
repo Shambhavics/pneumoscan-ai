@@ -1,0 +1,9 @@
+tensorflow==2.16.1
+numpy==1.26.4
+matplotlib==3.8.4
+opencv-python==4.9.0.80
+flask==3.0.3
+Pillow==10.3.0
+Werkzeug==3.0.3
+scipy==1.11.4
+reportlab==4.1.0

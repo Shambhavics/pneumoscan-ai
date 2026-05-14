@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan History — PneumoScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <div class="particles">
+    <div class="particle" style="left:15%; animation-duration:14s;"></div>
+    <div class="particle" style="left:40%; animation-duration:18s; animation-delay:3s;"></div>
+    <div class="particle" style="left:75%; animation-duration:12s; animation-delay:6s;"></div>
+  </div>
+
+  <div class="container">
+
+    <header class="header">
+      <div class="logo-wrapper">📋</div>
+      <h1>Scan History</h1>
+      <p class="subtitle">All past predictions tracked automatically.</p>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">🔬</div>
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">Total Scans</div>
+      </div>
+      <div class="stat-card stat-normal">
+        <div class="stat-icon">🟢</div>
+        <div class="stat-number">{{ stats.normal }}</div>
+        <div class="stat-label">Normal</div>
+      </div>
+      <div class="stat-card stat-pneumonia">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-number">{{ stats.pneumonia }}</div>
+        <div class="stat-label">Pneumonia</div>
+      </div>
+      {% if stats.total > 0 %}
+      <div class="stat-card stat-rate">
+        <div class="stat-icon">📊</div>
+        <div class="stat-number">{{ ((stats.pneumonia / stats.total) * 100) | round(1) }}%</div>
+        <div class="stat-label">Detection Rate</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- History Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      {% if rows %}
+      <div class="table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient</th>
+              <th>ID</th>
+              <th>Result</th>
+              <th>Score</th>
+              <th>Date & Time</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td class="td-id">{{ row[0] }}</td>
+              <td class="td-name">{{ row[1] }}</td>
+              <td class="td-pid">{{ row[2] }}</td>
+              <td>
+                {% if row[4] == "PNEUMONIA DETECTED" %}
+                  <span class="tag tag-danger">🔴 Pneumonia</span>
+                {% else %}
+                  <span class="tag tag-success">🟢 Normal</span>
+                {% endif %}
+              </td>
+              <td class="td-score">
+                <div class="mini-bar-bg">
+                  <div class="mini-bar-fill {% if row[4] == 'PNEUMONIA DETECTED' %}danger{% else %}success{% endif %}"
+                       style="width:{{ (row[5]*100)|round(1) }}%"></div>
+                </div>
+                <span class="mini-score">{{ (row[5]*100)|round(1) }}%</span>
+              </td>
+              <td class="td-time">{{ row[6] }}</td>
+              <td>
+                <a href="/download_pdf/{{ row[0] }}" class="btn-pdf-sm">📄 PDF</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div style="font-size:3rem; margin-bottom:1rem;">🔬</div>
+        <h3>No scans yet</h3>
+        <p>Upload your first X-ray to see history here.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="text-align:center">
+      <a href="/" class="btn btn-primary" style="width:auto; padding:0.8rem 2.5rem; display:inline-flex;">
+        🔄 &nbsp;New Scan
+      </a>
+    </div>
+
+    <footer class="footer">
+      <p>PneumoScan AI &nbsp;·&nbsp; Deep Learning Mini-Project &nbsp;·&nbsp; Built with <span>TensorFlow & Flask</span></p>
+    </footer>
+
+  </div>
+</body>
+</html>
